@@ -1,0 +1,19 @@
+{
+  "best_trial": 7,
+  "config": {
+    "num_hidden_layers": 2,
+    "neurons_per_layer": 128,
+    "learning_rate": 0.01,
+    "batch_size": 64,
+    "epochs": 50,
+    "activation": "leaky_relu",
+    "initialization": "xavier",
+    "optimizer": "Adam",
+    "momentum_beta": 0.9
+  },
+  "validation_accuracy": 0.7418111753371869,
+  "validation_macro_f1": 0.5252152153145667,
+  "test_accuracy": 0.7407407407407407,
+  "test_macro_f1": 0.4750795844623332,
+  "test_roc_auc_macro_ovr": 0.8964696343629245
+}

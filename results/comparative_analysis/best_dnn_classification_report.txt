@@ -1,0 +1,22 @@
+Model: DNN - Best Tuned (Task 7)
+
+                 precision    recall  f1-score   support
+
+       business       0.25      0.14      0.18         7
+          china       0.00      0.00      0.00         5
+  entertainment       0.72      0.83      0.77        71
+          india       0.87      0.82      0.85       355
+  institutional       0.75      0.75      0.75         4
+  international       0.66      0.77      0.71       212
+learningenglish       1.00      0.67      0.80         3
+     multimedia       0.00      0.00      0.00         1
+           news       0.31      0.27      0.29        49
+       pakistan       0.38      0.38      0.38         8
+        science       0.71      0.64      0.67        61
+         social       1.00      0.17      0.29         6
+      southasia       0.09      0.10      0.10        10
+          sport       0.88      0.88      0.88        72
+
+       accuracy                           0.74       864
+      macro avg       0.54      0.46      0.48       864
+   weighted avg       0.74      0.74      0.74       864
