@@ -2,9 +2,9 @@
 
 ## Project Overview
 
-This project focuses on processing and classifying Hindi news articles into their respective topics using Natural Language Processing (NLP) and Machine Learning techniques.
+This project implements an end-to-end NLP and Machine Learning pipeline for classifying Hindi news articles (`bbc-hindi-v0.1`) into 14 topic categories.
 
-It covers data collection and validation, exploratory data analysis, Hindi text preprocessing, feature extraction, traditional machine learning classification, and a Deep Neural Network implemented from scratch using NumPy. Different optimization algorithms are also implemented and compared to study their impact on model convergence and classification performance.
+It covers data validation, exploratory data analysis, Hindi text preprocessing, feature extraction and dimensionality reduction, traditional machine learning models, a Deep Neural Network implemented from scratch using NumPy, optimization algorithm comparisons, hyperparameter tuning, regularization from scratch, and full comparative evaluation with error analysis.
 
 ## Project Layout
 
@@ -12,13 +12,13 @@ It covers data collection and validation, exploratory data analysis, Hindi text 
 convo_proj/
 │
 ├── data/
-│   ├── raw/                         # Original datasets (not tracked by Git)
-│   ├── processed/                   # Cleaned and preprocessed datasets
-│   └── stopwords_hi.txt             # Hindi stopwords
+│   ├── raw/                              # Original datasets (not tracked by Git)
+│   ├── processed/                        # Cleaned and preprocessed datasets
+│   └── stopwords_hi.txt                  # Hindi stopwords
 │
 ├── notebook/
-│   ├── data_explore.ipynb            # Exploratory data analysis
-│   ├── feature_extraction.ipynb      # Feature extraction and dimensionality reduction
+│   ├── data_explore.ipynb                # Exploratory data analysis
+│   ├── feature_extraction.ipynb          # BoW, TF-IDF, Truncated SVD, Chi-square & splits
 │   │
 │   └── data/
 │       └── features/
@@ -30,57 +30,39 @@ convo_proj/
 │           └── y_test.csv
 │
 ├── src/
-│   ├── data_collection.py
-│   ├── data_validation.py
-│   ├── check_consistency.py
-│   ├── check_json.py
-│   ├── preprocessing.py
-│   ├── traditional_ml.py             # Traditional ML models
-│   ├── evaluation.py                 # Model evaluation utilities
-│   ├── dnn.py                        # NumPy-based DNN implementation
-│   └── optimizers.py                 # Optimization algorithms
+│   ├── data_collection.py                # Dataset inspection & CSV/JSON consistency check
+│   ├── data_validation.py                # Missing value validation
+│   ├── check_consistency.py              # Category distribution comparison
+│   ├── check_json.py                     # JSON empty-body validation
+│   ├── preprocessing.py                  # Hindi Unicode normalization, tokenization, stopwords
+│   ├── traditional_ml.py                 # Task 4: KNN, Decision Tree, Random Forest, Naive Bayes
+│   ├── dnn.py                            # Task 5 & 8: NumPy-only DNN + L1/L2/Dropout/Early Stopping
+│   ├── optimizers.py                     # Task 6: BGD, SGD, Mini-Batch GD, Momentum, RMSProp, Adam
+│   └── evaluation.py                     # Task 9: Metrics, confusion matrices & error analysis helpers
 │
 ├── results/
-│   ├── traditional_ml/
-│   │   ├── plots/
-│   │   ├── traditional_ml_comparison.csv
-│   │   └── error analysis CSV files
-│   │
-│   ├── dnn/
-│   │   ├── plots/
-│   │   ├── dnn_metrics.csv
-│   │   ├── training_history.csv
-│   │   ├── classification_report.txt
-│   │   └── dnn_misclassified_samples.csv
-│   │
-│   └── optimizer_comparison/
-│       ├── plots/
-│       ├── optimizer_comparison.csv
-│       └── individual optimizer history CSV files
+│   ├── traditional_ml/                   # Task 4 results, error CSVs & confusion matrices
+│   ├── dnn/                              # Task 5 baseline NumPy DNN metrics, history & plots
+│   ├── optimizer_comparison/             # Task 6 comparison CSV, histories & plots
+│   ├── hyperparameter_tuning/            # Task 7 controlled studies, Random Search & plots
+│   ├── regularization/                   # Task 8 L1/L2/Dropout/Early Stopping & overfitting plots
+│   └── comparative_analysis/             # Task 9 ML vs. DNN tables, plots & Hindi error analysis
 │
-├── train_dnn.py
-├── train_optimizers.py
+├── train_dnn.py                          # Task 5: Baseline NumPy DNN training & evaluation
+├── train_optimizers.py                   # Task 6: Controlled comparison of 6 optimizers
+├── train_hyperparameter_tuning.py        # Task 7: Single-factor studies & Random Search
+├── train_regularization.py               # Task 8: Regularization & generalization analysis
+├── evaluate_all_models.py                # Task 9: Unified test-set comparison & error analysis
 ├── requirements.txt
 ├── .gitignore
 └── README.md
 ```
 
-*Note: The layout shows the main project files and generated outputs. Some locally generated model artifacts, such as `.npz` and `.joblib` files, are excluded from Git.*
-
-## Directory Descriptions
-
-- `data/raw/` – Original Hindi news datasets.
-- `data/processed/` – Cleaned and preprocessed datasets generated during preprocessing.
-- `notebook/` – Jupyter notebooks for data exploration and feature extraction.
-- `notebook/data/features/` – Numerical feature representations and labels used for model training.
-- `src/` – Source code for data validation, preprocessing, traditional ML, DNN implementation, evaluation and optimization algorithms.
-- `results/traditional_ml/` – Traditional machine learning evaluation results and visualizations.
-- `results/dnn/` – DNN metrics, training history, classification report and visualizations.
-- `results/optimizer_comparison/` – Comparison results and visualizations for six optimization algorithms.
+*Note: Some locally generated binaries (such as `.npz`, `.joblib`, and `data/raw/`) are excluded from Git via `.gitignore`.*
 
 ## Setup
 
-Use Python 3.12 and run commands from the repository root:
+Use Python 3.12+ and run commands from the repository root:
 
 ```powershell
 py -3.12 -m venv .venv
@@ -90,25 +72,19 @@ python -m pip install -r requirements.txt
 
 ## Input Data
 
-The raw datasets are not included in the repository. Obtain them from their authorized source and place these files under `data/raw/`:
+Raw datasets are not tracked in Git. Obtain them from [BBC Hindi v0.1 – GitHub](https://github.com/NirantK/hindi2vec/releases/tag/bbc-hindi-v0.1) and place these files under `data/raw/`:
 
 - `hindi-train.csv`
 - `hindi-test.csv`
 - `bbc-hindi-news.json` (used by the CSV/JSON comparison scripts)
 
-The CSV files are tab-separated and are read as two columns: `category` and `text`. The JSON comparison expects records with `tag` and `body` fields.
-
-Dataset source: [BBC Hindi v0.1 – GitHub](https://github.com/NirantK/hindi2vec/releases/tag/bbc-hindi-v0.1)
-
 Check the original dataset's license and terms before redistributing it.
 
-## Workflow
+## Workflow (Tasks 1–9)
 
-Run commands from the repository root. In VS Code, select the project's Python environment as the notebook kernel.
+Run commands from the repository root.
 
-### 1. Validate and Inspect Data
-
-The following scripts inspect the input datasets and check data quality:
+### 1. Validate and Inspect Data (Task 1)
 
 ```powershell
 python src/data_validation.py
@@ -117,155 +93,83 @@ python src/check_json.py
 python src/data_collection.py
 ```
 
-### 2. Explore and Clean
+### 2. Explore and Clean (Task 2)
 
-Run `notebook/data_explore.ipynb`.
-
-It checks missing values and duplicate records, visualizes category and article-length distributions, and generates:
+Run `notebook/data_explore.ipynb` to inspect missing values, remove duplicates (including cross-split duplicates), plot distributions, and generate:
 
 - `data/processed/train_clean.csv`
 - `data/processed/test_clean.csv`
 
-### 3. Preprocess Text
-
-Run:
+### 3. Preprocess Text (Task 2)
 
 ```powershell
 python src/preprocessing.py
 ```
 
-This normalizes Hindi text, tokenizes it using Indic NLP Library, removes punctuation and symbols, and filters Hindi stopwords.
-
-It generates:
+Applies NFC Unicode normalization, removes URLs/HTML tags/punctuation, tokenizes with `indic-nlp-library`, and removes Hindi stopwords (`data/stopwords_hi.txt`) to generate:
 
 - `data/processed/train_preprocessed.csv`
 - `data/processed/test_preprocessed.csv`
 
-### 4. Extract Features
+### 4. Extract Features (Task 3)
 
-Run `notebook/feature_extraction.ipynb`.
+Run `notebook/feature_extraction.ipynb` to create a stratified 85/15 train/validation split and generate BoW, TF-IDF, Chi-square (`k=3000`), and Truncated SVD (`n_components=300`) matrices under `notebook/data/features/`.
 
-The notebook creates a stratified validation split and demonstrates:
-
-- Bag-of-Words
-- TF-IDF
-- Truncated SVD
-- Chi-square feature selection
-
-The generated feature representations are stored under `notebook/data/features/`.
-
-## Model Training and Evaluation
-
-### 1. Traditional Machine Learning
-
-Traditional machine learning models are implemented and evaluated for Hindi news topic classification.
-
-Implemented models:
-
-- K-Nearest Neighbors (KNN)
-- Decision Tree
-- Random Forest
-- Multinomial Naive Bayes
-- Linear Support Vector Machine (additional model)
-
-Different feature representations are explored to compare classification performance. Cross-validation is used for model evaluation and tuning.
-
-Implementation and training script: `src/traditional_ml.py`
-
-Results are stored in `results/traditional_ml/`, including model comparison CSV files, error analysis and confusion matrix visualizations.
-
-### 2. Deep Neural Network from Scratch
-
-A fully connected Deep Neural Network is implemented using NumPy without relying on deep learning frameworks such as TensorFlow, PyTorch or Keras.
-
-The implementation includes:
-
-- Random, Xavier and He weight initialization.
-- Sigmoid, Tanh, ReLU and Leaky ReLU activation functions.
-- Softmax output layer and categorical cross-entropy loss.
-- Forward propagation and backpropagation.
-- Mini-batch training.
-- Training and validation performance tracking.
-
-Implementation: `src/dnn.py`
-
-Training script: `train_dnn.py`
-
-Results are stored in `results/dnn/`, including:
-
-- Training metrics and history.
-- Classification report.
-- Misclassified samples.
-- Loss curve.
-- Accuracy curve.
-- Confusion matrix.
-
-### 3. Optimization Algorithms
-
-Six optimization algorithms are implemented and compared:
-
-1. Batch Gradient Descent
-2. Stochastic Gradient Descent (SGD)
-3. Mini-Batch Gradient Descent
-4. Momentum
-5. RMSProp
-6. Adam
-
-Implementation: `src/optimizers.py`
-
-Training and comparison script: `train_optimizers.py`
-
-The comparison considers:
-
-- Training and validation loss.
-- Training and validation accuracy.
-- Number of parameter updates.
-- Training time.
-- Validation loss stability.
-
-Results are stored in `results/optimizer_comparison/`, including individual optimizer histories, a consolidated comparison CSV and performance plots.
-
-## Results and Visualizations
-
-The `results/` directory contains generated outputs from model training and evaluation.
-
-| Directory | Contents |
-|---|---|
-| `results/traditional_ml/` | Model comparison, error analysis and confusion matrix plots |
-| `results/dnn/` | DNN metrics, training history, classification report and performance plots |
-| `results/optimizer_comparison/` | Optimizer histories, comparison metrics and performance plots |
-
-## Running the Model Training Scripts
-
-After completing preprocessing and feature extraction, run the following commands from the repository root:
-
-**Traditional Machine Learning**
+### 5. Traditional Machine Learning (Task 4)
 
 ```powershell
 python src/traditional_ml.py
 ```
 
-**NumPy-based Deep Neural Network**
+Tunes and evaluates **KNN**, **Decision Tree**, **Random Forest**, and **Multinomial Naive Bayes** across BoW, TF-IDF, and Chi-square features using `GridSearchCV` with stratified cross-validation. Results are saved in `results/traditional_ml/`.
+
+### 6. Deep Neural Network from Scratch (Task 5)
 
 ```powershell
 python train_dnn.py
 ```
 
-**Optimizer Comparison**
+Trains a configurable pure-NumPy DNN (`src/dnn.py`, no TensorFlow/PyTorch/Keras/JAX/`MLPClassifier`) with Random/Xavier/He initialization, Sigmoid/Tanh/ReLU/Leaky ReLU, Softmax output, Categorical Cross-Entropy loss, manual backpropagation, and mini-batch training. Outputs are saved in `results/dnn/`.
+
+### 7. Optimization Algorithms Comparison (Task 6)
 
 ```powershell
 python train_optimizers.py
 ```
 
-The generated evaluation outputs, training histories and visualizations are saved in the corresponding folders under `results/`.
+Compares 6 scratch-implemented optimizers (`src/optimizers.py`) — **Batch GD, SGD, Mini-Batch GD, Momentum, RMSProp, Adam** — under identical architecture (`[300, 128, 64, 14]`), initial weights, split, and epoch permutations. Outputs are saved in `results/optimizer_comparison/`.
 
-## Git and Generated Files
+### 8. Hyperparameter Tuning (Task 7)
 
-The repository tracks source code, notebooks, processed datasets, feature arrays, result CSV files and useful PNG visualizations.
+```powershell
+python train_hyperparameter_tuning.py
+```
 
-The following are excluded through `.gitignore`:
+Runs controlled single-factor experiments (activation functions, weight initializations, learning rates, batch sizes) and a custom Random Search over hidden layers (`1–4`), neurons (`16–128`), learning rates, batch sizes, epochs (`50–200`), activations, initializations, optimizers, and momentum coefficients. Outputs and plots are saved in `results/hyperparameter_tuning/`.
 
-- Raw datasets.
-- Python virtual environments and cache files.
-- Generated model binaries such as `.npz` and `.joblib` files.
-- Temporary files and logs.S
+### 9. Regularization and Generalization (Task 8)
+
+```powershell
+python train_regularization.py
+```
+
+Investigates scratch-implemented **L1 regularization**, **L2 regularization**, **Inverted Dropout**, and **Early Stopping** (plus combined and heavy-regularization underfitting experiments) on the best tuned Task 7 architecture. Outputs and overfitting/underfitting plots are saved in `results/regularization/`.
+
+### 10. Comparative Evaluation and Error Analysis (Task 9)
+
+```powershell
+python evaluate_all_models.py
+```
+
+Evaluates all ML baselines (including Logistic Regression and SVM on SVD-300 alongside Task 4's tuned models) and all DNN variants (optimizers, baseline, tuned, regularized) on the independent test set (`864` samples), generates ML vs. DNN, ROC-AUC, per-class F1, class distribution, and confusion matrix plots, and exports detailed error analysis with actual Hindi test articles under `results/comparative_analysis/`.
+
+## Results Directories
+
+| Directory | Contents |
+|---|---|
+| `results/traditional_ml/` | Task 4 ML model comparison, error CSVs, and confusion matrices |
+| `results/dnn/` | Task 5 baseline DNN metrics, training history, weights, and plots |
+| `results/optimizer_comparison/` | Task 6 optimizer histories, comparison CSV, and plots |
+| `results/hyperparameter_tuning/` | Task 7 activation/init/LR/batch comparisons, Random Search results, and plots |
+| `results/regularization/` | Task 8 L1/L2/Dropout/Early Stopping sweeps, comparison CSV, and plots |
+| `results/comparative_analysis/` | Task 9 unified test comparison tables, ML vs. DNN plots, and Hindi error analysis |
